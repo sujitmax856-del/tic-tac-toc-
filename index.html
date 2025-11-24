@@ -1,0 +1,365 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe Neon + Ad</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  /* basic reset */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background: radial-gradient(circle at top, purple, #020617 70%);
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    min-height:100vh;
+    padding:18px 10px 100px; /* bottom padding to make room for ad */
+  }
+
+  .screen{
+    text-align:center;
+    width:100%;
+    max-width:380px;
+    padding:16px;
+    margin-inline:auto;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.08));
+    border-radius:18px;
+    box-shadow: 0 8px 30px rgba(2,6,23,0.7);
+  }
+
+  h2{margin-bottom:6px}
+  h3{margin-bottom:10px}
+
+  /* COMMON BUTTON STYLE */
+  .btn{
+    padding:14px;
+    margin:12px 0;
+    width:100%;
+    border-radius:14px;
+    border:none;
+    font-size:16px;
+    cursor:pointer;
+    letter-spacing:1px;
+    text-transform:uppercase;
+  }
+
+  /* HOME BUTTON */
+  #home .btn{
+    background:linear-gradient(to right, #00f2ff, #ff7b00);
+    box-shadow:0 0 20px #00f2ff;
+    color:#071128;
+    font-weight:800;
+  }
+
+  /* MODE SELECT */
+  .mode-box{
+    padding:14px;
+    margin:12px 0;
+    border-radius:12px;
+    font-size:18px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+  }
+
+  .mode1{
+    background:linear-gradient(90deg, #0284c7, #0ea5e9);
+    box-shadow:0 6px 18px rgba(14,165,233,0.25);
+  }
+
+  .mode2{
+    background:linear-gradient(90deg, #f59e0b, #facc15);
+    box-shadow:0 6px 18px rgba(245,158,11,0.25);
+  }
+
+  .icon{font-size:28px}
+
+  /* GAME */
+  .board{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-top:14px;
+  }
+
+  .cell{
+    height:88px;
+    border-radius:12px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:46px;
+    cursor:pointer;
+    transition:transform .06s;
+    box-shadow: 0 6px 18px rgba(2,6,23,0.6);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cell:active{ transform: scale(0.98); }
+
+  .o{ color:#38bdf8; text-shadow:0 0 12px #38bdf8; font-weight:900;}
+  .x{ color:#f97316; text-shadow:0 0 12px #f97316; font-weight:900;}
+
+  .info{ margin-top:12px; font-size:14px; color:#cbd5e1; min-height:20px;}
+
+  .small-btn{
+    margin-top:10px;
+    padding:10px;
+    border-radius:10px;
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.08);
+    color:white;
+    cursor:pointer;
+    width:48%;
+  }
+
+  .controls{ display:flex; justify-content:space-between; gap:8px; margin-top:10px; }
+
+  /* AD FOOTER - fixed at bottom */
+  .ad-footer{
+    position:fixed;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:8px;
+    width:100%;
+    max-width:380px;
+    padding:6px;
+    display:flex;
+    justify-content:center;
+    z-index:9999;
+    pointer-events:auto;
+  }
+
+  /* container styling so ad has subtle rounded bg (optional) */
+  .ad-wrap{
+    width:100%;
+    background: rgba(6,10,21,0.6);
+    border-radius:12px;
+    padding:6px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.6);
+  }
+
+  /* small responsiveness tweak */
+  @media (max-width:420px){
+    .cell{ height:72px; font-size:38px; border-radius:10px; }
+    body{ padding-bottom:110px; }
+    .ad-footer{ bottom:6px; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen">
+  <h2>NEON TIC TAC TOE</h2>
+  <p style="opacity:0.85;margin-bottom:10px;">Tap below to start</p>
+  <button id="startBtn" class="btn">Start Game</button>
+</div>
+
+<!-- MODE SELECT -->
+<div id="modeSelect" class="screen" style="display:none;">
+  <h3>Select Mode</h3>
+
+  <div class="mode-box mode1" onclick="startMode('cpu')">
+    <span class="icon">👤</span>
+    <span style="font-weight:700">VS</span>
+    <span class="icon">💻</span>
+  </div>
+
+  <div class="mode-box mode2" onclick="startMode('pvp')">
+    <span class="icon">👤</span>
+    <span style="font-weight:700">VS</span>
+    <span class="icon">👤</span>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen" style="display:none;">
+  <h3 id="gameTitle">Tic Tac Toe</h3>
+
+  <div class="board" id="board"></div>
+
+  <div class="info" id="status"> </div>
+
+  <div class="controls">
+    <button onclick="restart()" class="small-btn">Restart</button>
+    <button onclick="goHome()" class="small-btn">Home</button>
+  </div>
+</div>
+
+<!-- AD FOOTER: user provided ad code is placed here -->
+<div class="ad-footer" aria-hidden="false">
+  <div class="ad-wrap">
+    <!-- ==== AD CODE (as provided by you) ==== -->
+    <script async="async" data-cfasync="false" src="//pl28123526.effectivegatecpm.com/8c03703a48f55c87c972e471a34e95c0/invoke.js"></script>
+    <div id="container-8c03703a48f55c87c972e471a34e95c0"></div>
+    <!-- ===================================== -->
+  </div>
+</div>
+
+<script>
+  // Game logic (mode select + player vs cpu / player vs player)
+  let mode = "cpu";
+  let current = "O";
+  let board = Array(9).fill("");
+
+  const home = document.getElementById("home");
+  const modeSelect = document.getElementById("modeSelect");
+  const game = document.getElementById("game");
+  const boardDiv = document.getElementById("board");
+  const status = document.getElementById("status");
+  const startBtn = document.getElementById("startBtn");
+
+  startBtn.addEventListener("click", ()=>{
+    home.style.display = "none";
+    modeSelect.style.display = "block";
+  });
+
+  function startMode(selectedMode){
+    mode = selectedMode;
+    modeSelect.style.display="none";
+    game.style.display="block";
+    initBoard();
+  }
+
+  function initBoard(){
+    boardDiv.innerHTML="";
+    board = Array(9).fill("");
+    current = "O";
+    status.innerText = "Turn: Player O";
+
+    for(let i=0;i<9;i++){
+      let div = document.createElement("div");
+      div.className="cell";
+      div.dataset.index = i;
+      div.onclick = ()=> handleMove(i);
+      boardDiv.appendChild(div);
+    }
+  }
+
+  function handleMove(i){
+    if(board[i]!="") return;
+    // if game over (someone won or draw), ignore
+    if(checkWin("O") || checkWin("X") || !board.includes("")) return;
+
+    board[i] = current;
+    render();
+
+    if(checkWin(current)){
+      status.innerText = (current==="O" ? "Player O Wins!" : (mode==="cpu" && current==="X" ? "Computer Wins!" : "Player X Wins!"));
+      return;
+    }
+
+    if(!board.includes("")){
+      status.innerText = "Draw!";
+      return;
+    }
+
+    current = current=="O"?"X":"O";
+    status.innerText = "Turn: " + (current==="O" ? "Player O" : (mode==="cpu" ? "Computer (X)" : "Player X"));
+
+    if(mode==="cpu" && current==="X"){
+      setTimeout(cpuMove, 420);
+    }
+  }
+
+  function cpuMove(){
+    if(!board.includes("") ) return;
+    // simple AI: try win > block > center > corner > side
+    const winningCombos = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    // try win
+    for(let i=0;i<9;i++){
+      if(!board[i]){
+        board[i]="X";
+        if(checkWin("X")){ board[i]= "X"; render(); finishAfterCpu(); return; }
+        board[i]= "";
+      }
+    }
+    // try block
+    for(let i=0;i<9;i++){
+      if(!board[i]){
+        board[i]="O";
+        if(checkWin("O")){ board[i]="X"; render(); finishAfterCpu(); return; }
+        board[i]="";
+      }
+    }
+    // center
+    if(!board[4]){ board[4]="X"; render(); finishAfterCpu(); return; }
+
+    // corners
+    const corners = [0,2,6,8].filter(i=>!board[i]);
+    if(corners.length){
+      const c = corners[Math.floor(Math.random()*corners.length)];
+      board[c]="X"; render(); finishAfterCpu(); return;
+    }
+    // sides
+    const sides = [1,3,5,7].filter(i=>!board[i]);
+    if(sides.length){
+      const s = sides[Math.floor(Math.random()*sides.length)];
+      board[s]="X"; render(); finishAfterCpu(); return;
+    }
+  }
+
+  function finishAfterCpu(){
+    if(checkWin("X")){
+      status.innerText = "Computer Wins!";
+      return;
+    }
+    if(!board.includes("")){
+      status.innerText = "Draw!";
+      return;
+    }
+    current = "O";
+    status.innerText = "Turn: Player O";
+  }
+
+  function render(){
+    const cells = document.querySelectorAll(".cell");
+    cells.forEach((cell, idx)=>{
+      cell.innerHTML = board[idx] ? `<span class="${board[idx]==="O" ? "o" : "x"}">${board[idx]}</span>` : "";
+    });
+  }
+
+  function checkWin(p){
+    const wins=[
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+    return wins.some(combo => combo.every(i=>board[i]===p));
+  }
+
+  function restart(){
+    initBoard();
+  }
+
+  function goHome(){
+    game.style.display="none";
+    modeSelect.style.display="none";
+    home.style.display="block";
+  }
+
+  // init: show home
+  home.style.display = "block";
+  modeSelect.style.display = "none";
+  game.style.display = "none";
+</script>
+
+</body>
+</html>
